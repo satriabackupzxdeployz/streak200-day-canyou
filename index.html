@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Streak Tracker - Aplikasi Kesabaran</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #4facfe);
+            background-size: 400% 400%;
+            animation: gradientMove 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 25px 70px rgba(0,0,0,0.3);
+            max-width: 550px;
+            width: 100%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        h1 {
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 30px;
+            font-size: 36px;
+        }
+
+        .login-form, .home-screen {
+            display: none;
+        }
+
+        .login-form.active, .home-screen.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        input {
+            width: 100%;
+            padding: 15px 20px;
+            margin: 10px 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-size: 200% 200%;
+            color: white;
+            animation: gradientMove 3s ease infinite;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-primary:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            background-size: 200% 200%;
+            color: white;
+            animation: gradientMove 3s ease infinite;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(240, 147, 251, 0.5);
+        }
+
+        .streak-display {
+            text-align: center;
+            padding: 40px;
+            margin: 25px 0;
+            border-radius: 20px;
+            transition: all 0.5s;
+            background-size: 200% 200%;
+            animation: gradientMove 8s ease infinite;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .streak-number {
+            font-size: 80px;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .streak-label {
+            font-size: 18px;
+            opacity: 0.9;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .button-counter {
+            text-align: center;
+            margin: 25px 0;
+            padding: 25px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .counter-text {
+            font-size: 14px;
+            color: #495057;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .counter-big {
+            font-size: 28px;
+            color: #667eea;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #dee2e6;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 15px 0;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-size: 200% 100%;
+            transition: width 0.3s;
+            animation: shimmer 2s linear infinite;
+        }
+
+        .certificate {
+            text-align: center;
+            padding: 40px;
+            border: 6px double #d4af37;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #fff9e6 0%, #ffe6cc 100%);
+            background-size: 200% 200%;
+            animation: gradientMove 5s ease infinite;
+            margin: 25px 0;
+            box-shadow: 0 15px 40px rgba(212, 175, 55, 0.3);
+        }
+
+        .certificate h2 {
+            color: #d4af37;
+            margin: 20px 0;
+            font-size: 32px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .certificate p {
+            font-size: 18px;
+            margin: 12px 0;
+            color: #333;
+        }
+
+        .user-info {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .logout-btn {
+            width: auto;
+            padding: 10px 25px;
+            font-size: 14px;
+            margin-top: 12px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+        }
+
+        .last-check {
+            text-align: center;
+            font-size: 13px;
+            color: inherit;
+            margin-top: 12px;
+            opacity: 0.8;
+            font-weight: 500;
+        }
+
+        .otp-info {
+            background: linear-gradient(135deg, #e7f3ff 0%, #cfe7ff 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border-left: 5px solid #2196F3;
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.2);
+        }
+
+        .otp-info p {
+            color: #0d47a1;
+            font-size: 14px;
+            margin: 8px 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .sync-indicator {
+            text-align: center;
+            padding: 12px;
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border-radius: 10px;
+            margin: 15px 0;
+            font-size: 13px;
+            color: #155724;
+            font-weight: 600;
+        }
+
+        .milestone-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            border-radius: 20px;
+            margin: 10px 5px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #333;
+            box-shadow: 0 3px 10px rgba(255, 215, 0, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Login Form -->
+        <div class="login-form active" id="loginForm">
+            <h1>🔥 Streak Tracker</h1>
+            <p style="text-align: center; color: #666; margin-bottom: 30px; font-size: 15px;">Login untuk mulakan perjalanan kesabaran anda</p>
+            
+            <input type="email" id="emailInput" placeholder="Masukkan email anda" />
+            
+            <div class="otp-info" id="otpInfo" style="display: none;">
+                <p><strong>📧 Kod OTP telah dihantar!</strong></p>
+                <p>Kod OTP: <strong id="generatedOtp"></strong></p>
+                <p style="font-size: 12px; margin-top: 10px;">*Dalam aplikasi sebenar, kod akan dihantar ke email anda</p>
+            </div>
+            
+            <input type="text" id="otpInput" placeholder="Masukkan 6 digit OTP" maxlength="6" style="display: none;" />
+            
+            <button class="btn-primary" id="sendOtpBtn" onclick="sendOTP()">Hantar OTP</button>
+            <button class="btn-primary" id="verifyOtpBtn" onclick="verifyOTP()" style="display: none;">Verify & Login</button>
+        </div>
+
+        <!-- Home Screen -->
+        <div class="home-screen" id="homeScreen">
+            <div class="user-info">
+                <p style="font-size: 16px;">👤 <strong id="userEmail"></strong></p>
+                <button class="btn-secondary logout-btn" onclick="logout()">Logout</button>
+            </div>
+
+            <div class="sync-indicator" id="syncIndicator">
+                ☁️ Data disinkronkan dengan server
+            </div>
+
+            <h1>🔥 Streak Anda</h1>
+            
+            <div class="streak-display" id="streakDisplay">
+                <div class="streak-label">Hari Berturut-turut</div>
+                <div class="streak-number" id="streakNumber">0</div>
+                <div id="milestones"></div>
+                <div class="last-check" id="lastCheck"></div>
+            </div>
+
+            <button class="btn-primary" id="checkInBtn" onclick="checkIn()">✓ Check-in Hari Ini</button>
+
+            <div class="button-counter">
+                <div class="counter-text">Tekan butang untuk streak +1</div>
+                <div class="counter-big"><strong id="buttonCount">0</strong> / <span id="targetCount">200</span></div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <button class="btn-secondary" onclick="incrementButton()">👆 Tekan Sini</button>
+                <p style="margin-top: 15px; font-size: 12px; color: #6c757d;" id="targetInfo">Target seterusnya: 250 klik</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Jumlah Klik</div>
+                    <div class="stat-value" id="totalClicks">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Streak Terpanjang</div>
+                    <div class="stat-value" id="longestStreak">0</div>
+                </div>
+            </div>
+
+            <div class="certificate" id="certificate" style="display: none;">
+                <h2>🏆 SIJIL KESABARAN 🏆</h2>
+                <p style="font-size: 20px;">Tahniah kepada</p>
+                <p><strong style="font-size: 24px;" id="certName"></strong></p>
+                <p>Anda telah berjaya mencapai</p>
+                <p><strong style="font-size: 28px; color: #d4af37;">200 HARI BERTURUT-TURUT</strong></p>
+                <p style="margin-top: 15px;">Anda adalah contoh kesabaran yang luar biasa!</p>
+                <p style="margin-top: 25px; font-size: 14px; color: #666;">📅 Tarikh: <span id="certDate"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_ENDPOINT = 'https://streak-tracker-api.example.com'; // Ganti dengan API sebenar anda
+        let currentUser = null;
+        let streakData = {
+            count: 0,
+            lastCheckIn: null,
+            lastCheckInDate: null,
+            buttonPresses: 0,
+            currentTarget: 200,
+            totalClicks: 0,
+            longestStreak: 0
+        };
+        let generatedOTP = '';
+
+        // Sync dengan server (simulasi)
+        async function syncWithServer(email) {
+            try {
+                // Dalam production, ganti dengan API call sebenar
+                const response = await fetch(`${API_ENDPOINT}/streak/${encodeURIComponent(email)}`)
+                    .catch(() => null);
+                
+                if (response && response.ok) {
+                    const serverData = await response.json();
+                    return serverData;
+                }
+            } catch (error) {
+                console.log('Menggunakan data local');
+            }
+            
+            // Fallback ke localStorage
+            const allData = localStorage.getItem('streakTrackerGlobal');
+            if (allData) {
+                const parsed = JSON.parse(allData);
+                return parsed[email] || null;
+            }
+            return null;
+        }
+
+        // Save ke server (simulasi)
+        async function saveToServer(email, data) {
+            try {
+                // Dalam production, ganti dengan API call sebenar
+                await fetch(`${API_ENDPOINT}/streak/${encodeURIComponent(email)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                }).catch(() => {});
+            } catch (error) {
+                console.log('Gagal sync dengan server');
+            }
+            
+            // Backup ke localStorage global
+            let allData = {};
+            const existing = localStorage.getItem('streakTrackerGlobal');
+            if (existing) {
+                allData = JSON.parse(existing);
+            }
+            allData[email] = data;
+            localStorage.setItem('streakTrackerGlobal', JSON.stringify(allData));
+        }
+
+        // Load data
+        async function loadData() {
+            if (!currentUser) return;
+            
+            const serverData = await syncWithServer(currentUser);
+            if (serverData) {
+                streakData = serverData;
+                
+                // Update longest streak
+                if (streakData.count > streakData.longestStreak) {
+                    streakData.longestStreak = streakData.count;
+                }
+                
+                updateUI();
+                checkStreakValidity();
+            }
+        }
+
+        // Check if streak is still valid
+        function checkStreakValidity() {
+            if (!streakData.lastCheckInDate) return;
+            
+            const lastDate = new Date(streakData.lastCheckInDate);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            lastDate.setHours(0, 0, 0, 0);
+            
+            const diffTime = today - lastDate;
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+            
+            // Jika lebih dari 1 hari, reset streak
+            if (diffDays > 1) {
+                streakData.count = 0;
+                streakData.buttonPresses = 0;
+                streakData.lastCheckIn = null;
+                streakData.lastCheckInDate = null;
+                saveData();
+                updateUI();
+            }
+        }
+
+        // Save data
+        async function saveData() {
+            if (!currentUser) return;
+            await saveToServer(currentUser, streakData);
+        }
+
+        // Generate OTP
+        function sendOTP() {
+            const email = document.getElementById('emailInput').value;
+            if (!email || !email.includes('@')) {
+                alert('Sila masukkan email yang sah!');
+                return;
+            }
+
+            generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+            
+            document.getElementById('generatedOtp').textContent = generatedOTP;
+            document.getElementById('otpInfo').style.display = 'block';
+            document.getElementById('otpInput').style.display = 'block';
+            document.getElementById('sendOtpBtn').style.display = 'none';
+            document.getElementById('verifyOtpBtn').style.display = 'block';
+        }
+
+        // Verify OTP
+        async function verifyOTP() {
+            const inputOTP = document.getElementById('otpInput').value;
+            const email = document.getElementById('emailInput').value;
+
+            if (inputOTP === generatedOTP) {
+                currentUser = email;
+                document.getElementById('loginForm').classList.remove('active');
+                document.getElementById('homeScreen').classList.add('active');
+                document.getElementById('userEmail').textContent = email;
+                await loadData();
+                updateUI();
+            } else {
+                alert('Kod OTP tidak sah! Cuba lagi.');
+            }
+        }
+
+        // Logout
+        function logout() {
+            if (confirm('Adakah anda pasti mahu logout?')) {
+                saveData();
+                currentUser = null;
+                document.getElementById('homeScreen').classList.remove('active');
+                document.getElementById('loginForm').classList.add('active');
+                document.getElementById('emailInput').value = '';
+                document.getElementById('otpInput').value = '';
+                document.getElementById('otpInfo').style.display = 'none';
+                document.getElementById('otpInput').style.display = 'none';
+                document.getElementById('sendOtpBtn').style.display = 'block';
+                document.getElementById('verifyOtpBtn').style.display = 'none';
+            }
+        }
+
+        // Check-in function
+        function checkIn() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const todayStr = today.toISOString().split('T')[0];
+            
+            if (streakData.lastCheckInDate === todayStr) {
+                alert('Anda sudah check-in hari ini!');
+                return;
+            }
+
+            const yesterday = new Date(today);
+            yesterday.setDate(yesterday.getDate() - 1);
+            const yesterdayStr = yesterday.toISOString().split('T')[0];
+            
+            if (streakData.lastCheckInDate === yesterdayStr) {
+                streakData.count++;
+            } else if (streakData.lastCheckInDate !== null) {
+                streakData.count = 1;
+            } else {
+                streakData.count = 1;
+            }
+
+            streakData.lastCheckInDate = todayStr;
+            streakData.lastCheckIn = today.toLocaleDateString('ms-MY');
+            streakData.buttonPresses = 0;
+            
+            if (streakData.count > streakData.longestStreak) {
+                streakData.longestStreak = streakData.count;
+            }
+            
+            saveData();
+            updateUI();
+            
+            if (streakData.count >= 200) {
+                showCertificate();
+            }
+        }
+
+        // Button press function dengan progressive target
+        function incrementButton() {
+            if (streakData.currentTarget >= 2000) {
+                alert('🎉 Tahniah! Anda telah mencapai limit maksimum 2000 klik per streak!');
+                return;
+            }
+            
+            streakData.buttonPresses++;
+            streakData.totalClicks++;
+            
+            if (streakData.buttonPresses >= streakData.currentTarget) {
+                streakData.count++;
+                streakData.buttonPresses = 0;
+                
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                streakData.lastCheckInDate = today.toISOString().split('T')[0];
+                streakData.lastCheckIn = today.toLocaleDateString('ms-MY');
+                
+                // Kira target seterusnya
+                if (streakData.currentTarget < 2000) {
+                    streakData.currentTarget = Math.min(streakData.currentTarget + 50, 2000);
+                }
+                
+                if (streakData.count > streakData.longestStreak) {
+                    streakData.longestStreak = streakData.count;
+                }
+                
+                if (streakData.count >= 200 && streakData.count < 201) {
+                    showCertificate();
+                }
+            }
+            
+            saveData();
+            updateUI();
+        }
+
+        // Update UI
+        function updateUI() {
+            document.getElementById('streakNumber').textContent = streakData.count;
+            document.getElementById('buttonCount').textContent = streakData.buttonPresses;
+            document.getElementById('targetCount').textContent = streakData.currentTarget;
+            document.getElementById('totalClicks').textContent = streakData.totalClicks.toLocaleString();
+            document.getElementById('longestStreak').textContent = streakData.longestStreak;
+            
+            // Update target info
+            if (streakData.currentTarget < 2000) {
+                const nextTarget = Math.min(streakData.currentTarget + 50, 2000);
+                document.getElementById('targetInfo').textContent = `Target seterusnya: ${nextTarget} klik`;
+            } else {
+                document.getElementById('targetInfo').textContent = '🏆 Limit maksimum tercapai!';
+            }
+            
+            const progress = (streakData.buttonPresses / streakData.currentTarget) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+
+            // Update streak color dengan animasi gradien
+            const streakDisplay = document.getElementById('streakDisplay');
+            if (streakData.count <= 10) {
+                streakDisplay.style.background = 'linear-gradient(-45deg, #ff6b6b, #ee5a6f, #ff8787, #ff6b6b)';
+                streakDisplay.style.color = 'white';
+            } else if (streakData.count <= 30) {
+                streakDisplay.style.background = 'linear-gradient(-45deg, #ff9f43, #ee5a6f, #ffa502, #ff9f43)';
+                streakDisplay.style.color = 'white';
+            } else if (streakData.count <= 60) {
+                streakDisplay.style.background = 'linear-gradient(-45deg, #feca57, #ff9f43, #ffd32a, #feca57)';
+                streakDisplay.style.color = '#333';
+            } else if (streakData.count <= 100) {
+                streakDisplay.style.background = 'linear-gradient(-45deg, #48dbfb, #0abde3, #00d2d3, #48dbfb)';
+                streakDisplay.style.color = 'white';
+            } else if (streakData.count <= 150) {
+                streakDisplay.style.background = 'linear-gradient(-45deg, #1dd1a1, #10ac84, #00b894, #1dd1a1)';
+                streakDisplay.style.color = 'white';
+            } else {
+                streakDisplay.style.background = 'linear-gradient(-45deg, #a29bfe, #6c5ce7, #8b5cf6, #a29bfe)';
+                streakDisplay.style.color = 'white';
+            }
+
+            // Update milestones
+            updateMilestones();
+
+            // Update last check-in
+            if (streakData.lastCheckIn) {
+                document.getElementById('lastCheck').textContent = '✓ Terakhir: ' + streakData.lastCheckIn;
+            }
+
+            // Check if can check-in today
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const todayStr = today.toISOString().split('T')[0];
+            const checkInBtn = document.getElementById('checkInBtn');
+            
+            if (streakData.lastCheckInDate === todayStr) {
+                checkInBtn.textContent = '✓ Sudah Check-in Hari Ini';
+                checkInBtn.disabled = true;
+            } else {
+                checkInBtn.textContent = '✓ Check-in Hari Ini';
+                checkInBtn.disabled = false;
+            }
+        }
+
+        // Update milestones
+        function updateMilestones() {
+            const milestones = document.getElementById('milestones');
+            const badges = [];
+            
+            if (streakData.count >= 7) badges.push('🔥 Seminggu');
+            if (streakData.count >= 30) badges.push('⭐ Sebulan');
+            if (streakData.count >= 100) badges.push('💎 100 Hari');
+            if (streakData.count >= 200) badges.push('👑 Master');
+            
+            milestones.innerHTML = badges.map(b => `<span class="milestone-badge">${b}</span>`).join('');
+        }
+
+        // Show certificate
+        function showCertificate() {
+            document.getElementById('certificate').style.display = 'block';
+            document.getElementById('certName').textContent = currentUser;
+            document.getElementById('certDate').textContent = new Date().toLocaleDateString('ms-MY', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            alert('🎉 TAHNIAH! Anda telah mencapai 200 hari streak! Lihat sijil anda di bawah! 🎉');
+        }
+
+        // Initialize
+        window.addEventListener('load', async () => {
+            // Check if already logged in
+            const lastUser = localStorage.getItem('lastUser');
+            if (lastUser) {
+                currentUser = lastUser;
+                document.getElementById('loginForm').classList.remove('active');
+                document.getElementById('homeScreen').classList.add('active');
+                document.getElementById('userEmail').textContent = currentUser;
+                await loadData();
+                updateUI();
+            }
+        });
+
+        // Save last user
+        function saveLastUser() {
+            if (currentUser) {
+                localStorage.setItem('lastUser', currentUser);
+            }
+        }
+
+        // Override verifyOTP untuk save last user
+        const originalVerifyOTP = verifyOTP;
+        verifyOTP = async function() {
+            await originalVerifyOTP();
+            saveLastUser();
+        };
+    </script>
+</body>
+</html>
